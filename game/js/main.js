@@ -391,9 +391,9 @@ function dimBackground(alpha = 0.34) {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 
-function centredPanel(w, h) {
+function centredPanel(w, h, yOffset = 0) {
   const x = (WIDTH - w) / 2;
-  const y = (HEIGHT - h) / 2;
+  const y = (HEIGHT - h) / 2 + yOffset;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 20);
   const grad = ctx.createLinearGradient(x, y, x, y + h);
@@ -423,12 +423,12 @@ function screenText(text, x, y, size, colour, align = "center", weight = 700) {
 
 function drawTitle() {
   dimBackground(0.22);
-  const { x, y } = centredPanel(640, 492);
+  const { x, y } = centredPanel(572, 428, -58);
   const cx = WIDTH / 2;
-  screenText("✦  THE EVENING COURIER RUN  ✦", cx, y + 44, 14, "#ffb042", "center", 800);
-  screenText("AMBER COURIER", cx, y + 92, 58, "#ffffff", "center", 800);
-  screenText("Thread eight rings around the home island at golden hour,", cx, y + 138, 17, "#cfe9f7");
-  screenText("then bring the little jet home to runway 36 before dark.", cx, y + 164, 17, "#cfe9f7");
+  screenText("✦  THE EVENING COURIER RUN  ✦", cx, y + 36, 14, "#ffb042", "center", 800);
+  screenText("AMBER COURIER", cx, y + 80, 54, "#ffffff", "center", 800);
+  screenText("Thread eight rings around the home island at golden hour,", cx, y + 122, 17, "#cfe9f7");
+  screenText("then bring the little jet home to runway 36 before dark.", cx, y + 147, 17, "#cfe9f7");
 
   const rows = [
     ["W / ↑  ·  S / ↓", "climb and descend"],
@@ -439,22 +439,22 @@ function drawTitle() {
     ["P  ·  R  ·  M", "pause  ·  restart  ·  mute"],
   ];
   rows.forEach(([keysText, action], i) => {
-    const ry = y + 212 + i * 33;
+    const ry = y + 190 + i * 31;
     ctx.beginPath();
-    ctx.roundRect(x + 74, ry - 14, 196, 28, 8);
+    ctx.roundRect(x + 44, ry - 14, 176, 28, 8);
     ctx.fillStyle = "rgba(70,130,170,0.35)";
     ctx.fill();
     ctx.strokeStyle = "rgba(140,210,235,0.5)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
-    screenText(keysText, x + 172, ry + 1, 14.5, "#ffffff", "center", 800);
-    screenText(action, x + 292, ry + 1, 15.5, "#d9f2ff", "left", 600);
+    screenText(keysText, x + 132, ry + 1, 14, "#ffffff", "center", 800);
+    screenText(action, x + 240, ry + 1, 15, "#d9f2ff", "left", 600);
   });
 
   const pulse = 0.72 + 0.28 * Math.sin(state.time * 3.2);
   ctx.save();
   ctx.globalAlpha = pulse;
-  screenText("PRESS ENTER  —  OR CLICK  —  TO FLY", cx, y + 452, 19, "#ffd98a", "center", 800);
+  screenText("PRESS ENTER  —  OR CLICK  —  TO FLY", cx, y + 396, 18, "#ffd98a", "center", 800);
   ctx.restore();
 }
 
@@ -501,7 +501,7 @@ function drawFinished() {
 }
 
 function drawFooterHint() {
-  if (state.mode !== "flying") return;
+  if (state.mode !== "flying" || state.elapsed > 16) return;
   ctx.fillStyle = "rgba(8,18,36,0.55)";
   ctx.beginPath();
   ctx.roundRect(WIDTH / 2 - 330, HEIGHT - 104, 660, 30, 9);
@@ -520,20 +520,20 @@ function applyShot(name) {
   const plane = state.plane;
   if (name === "flight") {
     Object.assign(plane, {
-      x: 520, y: 348, z: -1090, headingDeg: 24, pitchDeg: 3.5,
-      rollDeg: 27, speedKt: 142, throttle: 0.72, gear: 0, gearTarget: 0,
-      flaps: 0, flapTarget: 0, verticalSpeed: 4.4, gForce: 1.1, stalled: false,
+      x: -1040, y: 432, z: 2060, headingDeg: 264, pitchDeg: 3.2,
+      rollDeg: 23, speedKt: 146, throttle: 0.74, gear: 0, gearTarget: 0,
+      flaps: 0, flapTarget: 0, verticalSpeed: 4.2, gForce: 1.1, stalled: false,
     });
-    state.ringsCleared = 1;
-    state.nextRing = 1;
-    state.score = 2480;
-    state.elapsed = 74.6;
-    state.fuel = 0.86;
+    state.ringsCleared = 5;
+    state.nextRing = 5;
+    state.score = 13480;
+    state.elapsed = 238.4;
+    state.fuel = 0.61;
     state.mode = "flying";
   } else if (name === "rings") {
     Object.assign(plane, {
-      x: 1110, y: 372, z: 110, headingDeg: 19, pitchDeg: 4,
-      rollDeg: -24, speedKt: 138, throttle: 0.7, gear: 0, gearTarget: 0,
+      x: 1140, y: 376, z: 170, headingDeg: 31, pitchDeg: 3.6,
+      rollDeg: 21, speedKt: 138, throttle: 0.7, gear: 0, gearTarget: 0,
       flaps: 0, flapTarget: 0, verticalSpeed: 5.1, gForce: 1.1, stalled: false,
     });
     state.ringsCleared = 2;
@@ -545,7 +545,7 @@ function applyShot(name) {
     showMessage("RING 2 CLEAR  +2,640", "Dead centre — beautiful flying", 30);
   } else if (name === "landing") {
     Object.assign(plane, {
-      x: AIRFIELD.x + 6, y: 172, z: -1190, headingDeg: 1, pitchDeg: -3.6,
+      x: AIRFIELD.x + 6, y: 152, z: -1060, headingDeg: 1, pitchDeg: -3.6,
       rollDeg: 2.5, speedKt: 89, throttle: 0.34, gear: 1, gearTarget: 1,
       flaps: 1, flapTarget: 1, verticalSpeed: -2.9, gForce: 1, stalled: false,
     });
@@ -558,8 +558,8 @@ function applyShot(name) {
   } else {
     // title (and anything unrecognised)
     Object.assign(plane, {
-      x: -880, y: 318, z: -2620, headingDeg: 17, pitchDeg: 2.4,
-      rollDeg: -13, speedKt: 129, throttle: 0.66, gear: 0, gearTarget: 0,
+      x: -1180, y: 336, z: -2920, headingDeg: 23, pitchDeg: 2.4,
+      rollDeg: -16, speedKt: 129, throttle: 0.66, gear: 0, gearTarget: 0,
       flaps: 0, flapTarget: 0, verticalSpeed: 3.2, gForce: 1, stalled: false,
     });
     state.ringsCleared = 0;

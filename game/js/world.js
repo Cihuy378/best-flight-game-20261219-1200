@@ -162,7 +162,7 @@ function buildTown() {
   const rand = mulberry32(20261219);
   const buildings = [];
   const roofTones = ["#b3543a", "#c2603f", "#a34a36", "#cd7350"];
-  const wallTones = ["#f2e4c8", "#ecd9b8", "#f6ecd6", "#e6d2ae", "#f0dfc2"];
+  const wallTones = ["#f2e4c8", "#e8cfae", "#f6ecd6", "#dfc4a0", "#eed9bc", "#e3b795"];
   for (let row = 0; row < 7; row++) {
     for (let col = 0; col < 6; col++) {
       if (rand() < 0.16) continue; // little squares and gaps
@@ -170,7 +170,7 @@ function buildTown() {
       const z = -260 + row * 118 + (rand() - 0.5) * 40;
       const w = 34 + rand() * 30;
       const d = 34 + rand() * 30;
-      const h = 22 + rand() * 52 + (col === 2 ? 16 : 0);
+      const h = 20 + rand() * 38 + (col === 2 ? 12 : 0);
       buildings.push({
         x, z, w, d, h,
         base: terrainHeight(x, z),
@@ -246,8 +246,8 @@ function buildClouds() {
     clouds.push({
       x: Math.cos(angle) * dist,
       z: Math.sin(angle) * dist,
-      y: 560 + rand() * 520,
-      size: 260 + rand() * 620,
+      y: 680 + rand() * 560,
+      size: 170 + rand() * 350,
       puffs: 4 + Math.floor(rand() * 5),
       seed: Math.floor(rand() * 1e9),
       drift: 2 + rand() * 4,
@@ -302,5 +302,5 @@ export const HANGARS = [
 
 // A tiny deterministic variation helper for terrain colouring.
 export function groundVariation(x, z) {
-  return hash2(Math.round(x / 55), Math.round(z / 55));
+  return clamp(fbm(x, z) * 0.5 + 0.5, 0, 1);
 }

@@ -37,9 +37,9 @@ function css(rgb, alpha = 1) {
 }
 
 const PALETTE = {
-  sand: hexRgb("#e8c98f"),
-  grassLow: hexRgb("#7fa653"),
-  grassHigh: hexRgb("#4e7d46"),
+  sand: hexRgb("#e3bd7d"),
+  grassLow: hexRgb("#6f9a4b"),
+  grassHigh: hexRgb("#47743f"),
   forest: hexRgb("#33583c"),
   rock: hexRgb("#8a7a68"),
   rockHigh: hexRgb("#a89a8c"),
@@ -58,7 +58,7 @@ function terrainColour(height, slope, variation) {
   if (slope > 0.32) {
     base = mixRgb(base, PALETTE.rockHigh, clamp((slope - 0.32) * 1.5, 0, 0.75));
   }
-  const shade = 0.92 + variation * 0.16;
+  const shade = 0.955 + variation * 0.09;
   return [
     clamp(Math.round(base[0] * shade), 0, 255),
     clamp(Math.round(base[1] * shade), 0, 255),
@@ -84,8 +84,8 @@ export class ChaseCamera {
   follow(plane, time) {
     const heading = plane.headingDeg * DEG;
     const fwd = headingVector(heading);
-    const back = 46;
-    const lift = 15.5;
+    const back = 62;
+    const lift = 13;
     // A whisper of handheld sway keeps the shot alive without nausea.
     const sway = Math.sin(time * 0.7) * 0.35;
     this.pos = [
@@ -93,7 +93,7 @@ export class ChaseCamera {
       plane.y + lift + sway,
       plane.z - fwd[2] * back,
     ];
-    const camPitch = clamp(plane.pitchDeg * 0.42 - 4.5, -26, 22) * DEG;
+    const camPitch = clamp(plane.pitchDeg * 0.38 - 5, -26, 22) * DEG;
     this.forward = normalize([
       Math.sin(heading) * Math.cos(camPitch),
       Math.sin(camPitch),
@@ -181,7 +181,7 @@ export class Renderer {
     this.updateTrails(plane);
     this.drawTrails();
     this.drawShadow(plane);
-    this.drawAircraft(plane, time);
+    this.drawAircraft(plane, time, state);
     this.drawBirds(time);
     this.drawGrade();
   }
@@ -250,7 +250,7 @@ export class Renderer {
     const ctx = this.ctx;
     const horizon = this.horizonY();
     const sea = ctx.createLinearGradient(0, horizon, 0, this.height);
-    sea.addColorStop(0, "#7d7f9e");
+    sea.addColorStop(0, "#8a7f96");
     sea.addColorStop(0.12, "#4f6f8e");
     sea.addColorStop(0.45, "#2c5a78");
     sea.addColorStop(1, "#173d5c");
@@ -274,10 +274,10 @@ export class Renderer {
     }
 
     // Slow swell lines so the water reads as moving, not painted.
-    ctx.strokeStyle = "rgba(190,220,235,0.10)";
+    ctx.strokeStyle = "rgba(190,220,235,0.05)";
     ctx.lineWidth = 1.4;
-    for (let i = 0; i < 26; i++) {
-      const t = (i / 26 + (time * 0.008) % (1 / 26)) % 1;
+    for (let i = 0; i < 16; i++) {
+      const t = (i / 16 + (time * 0.008) % (1 / 16)) % 1;
       const y = horizon + Math.pow(t, 1.9) * (this.height - horizon);
       const wobble = Math.sin(time * 0.6 + i * 1.7) * 14;
       ctx.beginPath();
@@ -299,8 +299,8 @@ export class Renderer {
       if (!p || p.x < -40 || p.x > this.width + 40 || p.y < 0 || p.y > this.height) continue;
       const sparkle = 0.5 + 0.5 * Math.sin(time * 2.6 + point.phase);
       if (sparkle < 0.55) continue;
-      const len = clamp(point.len * p.scale * 0.55, 2, 30);
-      ctx.strokeStyle = `rgba(255,205,130,${0.16 + sparkle * 0.4})`;
+      const len = clamp(point.len * p.scale * 0.8, 3, 38);
+      ctx.strokeStyle = `rgba(255,205,130,${0.22 + sparkle * 0.5})`;
       ctx.lineWidth = clamp(p.scale * 1.6, 0.8, 2.6);
       ctx.beginPath();
       ctx.moveTo(p.x - len / 2, p.y);
@@ -320,10 +320,10 @@ export class Renderer {
       const driftX = ((time * cloud.drift) % 400) - 200;
       const p = this.camera.project([cloud.x + driftX, cloud.y, cloud.z]);
       if (!p) continue;
-      const w = cloud.size * p.scale;
+      const w = Math.min(cloud.size * p.scale, 470);
       if (w < 26 || p.x < -w || p.x > this.width + w || p.y < -w * 0.5 || p.y > this.height) continue;
       const rand = mulberry32(cloud.seed);
-      const alpha = clamp(1.15 - dist / 9000, 0.35, 0.92);
+      const alpha = clamp(0.95 - dist / 9000, 0.28, 0.66);
       // Mauve bellies first, cream tops, then a lit amber rim.
       for (const layer of [
         { dy: 0.10, colour: `rgba(122,92,120,${alpha * 0.75})` },
@@ -602,7 +602,7 @@ export class Renderer {
           };
           const wx = lerp(bottom.x, topP.x, v);
           const wy = lerp(bottom.y, topP.y, v);
-          const size = clamp(scale * 4.6, 1.4, 7);
+          const size = clamp(scale * 6.2, 1.8, 9);
           ctx.fillStyle = lit > 0.82 ? "rgba(255,214,140,0.98)" : "rgba(255,196,110,0.85)";
           ctx.fillRect(wx - size / 2, wy - size * 0.7, size, size * 1.4);
         }
@@ -811,6 +811,8 @@ export class Renderer {
       .sort((a, b) => b.dist - a.dist);
     for (const { ring, index, dist } of order) {
       if (dist > 5200) continue;
+      if (index < state.ringsCleared && dist > 1500) continue;
+      if (index > state.nextRing + 2) continue;
       const centre = this.camera.project([ring.x, ring.y, ring.z]);
       if (!centre) continue;
       const cleared = index < state.ringsCleared;
@@ -882,8 +884,8 @@ export class Renderer {
 
       // Number badge at the top of the ring.
       const top = points[Math.floor(points.length / 4)];
-      if (top && centre.scale > 0.12) {
-        const r = clamp(centre.scale * 17, 9, 24);
+      if (top && centre.scale > 0.12 && index <= state.nextRing + 1) {
+        const r = clamp(centre.scale * 15, 9, 19);
         ctx.beginPath();
         ctx.arc(top.x, top.y - r * 0.4, r, 0, Math.PI * 2);
         ctx.fillStyle = cleared ? "rgba(24,80,52,0.9)" : isNext ? "rgba(146,78,10,0.92)" : "rgba(16,70,92,0.88)";
@@ -959,15 +961,15 @@ export class Renderer {
    * amber cheatline, swept wings with orange tips, twin nacelles,
    * glass canopy, blinking nav lights and a registration on the wing.
    */
-  drawAircraft(plane, time) {
+  drawAircraft(plane, time, state = {}) {
     const ctx = this.ctx;
     const centre = this.camera.project([plane.x, plane.y, plane.z]);
     if (!centre) return;
     const cx = centre.x;
-    const cy = centre.y + 26; // sit a touch below centre; horizon stays clear
+    const cy = centre.y + (state.mode === "title" ? 122 : 10); // title card sits above the jet
     const roll = plane.rollDeg * DEG;
     const bob = Math.sin(time * 2.1) * 1.6;
-    const scale = 1.06;
+    const scale = 0.94;
 
     ctx.save();
     ctx.translate(cx, cy + bob);
@@ -1308,7 +1310,7 @@ export class Renderer {
       { x: 1500, y: 430, z: 1500, r: 520, speed: 0.04, n: 9 },
       { x: 300, y: 280, z: -1500, r: 380, speed: 0.06, n: 6 },
     ];
-    ctx.strokeStyle = "rgba(40,36,52,0.85)";
+    ctx.strokeStyle = "rgba(40,36,52,0.55)";
     ctx.lineCap = "round";
     for (const flock of flocks) {
       for (let i = 0; i < flock.n; i++) {
@@ -1318,7 +1320,7 @@ export class Renderer {
         const by = flock.y + Math.sin(time * 0.8 + i) * 7;
         const p = this.camera.project([bx, by, bz]);
         if (!p || p.scale < 0.06) continue;
-        const wing = clamp(p.scale * 15, 2.5, 13);
+        const wing = clamp(p.scale * 10, 2, 9);
         const flap = Math.sin(time * 9 + i * 1.3) * wing * 0.55;
         ctx.lineWidth = clamp(p.scale * 2.4, 1, 2.6);
         ctx.beginPath();

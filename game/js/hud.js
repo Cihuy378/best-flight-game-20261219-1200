@@ -126,7 +126,7 @@ function altitudeTape(ctx, plane, x, y, w, h) {
   for (let ft = first; ft < feet + 280; ft += 100) {
     if (ft < 0) continue;
     const ty = centreY + (feet - ft) * pxPerFt;
-    const major = ft % 500 === 0;
+    const major = ft % 200 === 0;
     ctx.strokeStyle = major ? "rgba(217,242,255,0.9)" : "rgba(170,215,235,0.45)";
     ctx.lineWidth = major ? 2 : 1.2;
     ctx.beginPath();
@@ -201,10 +201,13 @@ function compassStrip(ctx, plane, cx, y, w) {
   ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.roundRect(cx - 52, y + 38, 104, 17, 5);
-  ctx.fillStyle = "rgba(8,34,58,0.0)";
+  ctx.roundRect(cx - 54, y + 37, 108, 18, 6);
+  ctx.fillStyle = "rgba(8,34,58,0.95)";
   ctx.fill();
-  label(ctx, `HDG ${formatHeading(heading)}°`, cx, y + 47, 13, "#ffffff", "center", 800);
+  ctx.strokeStyle = "rgba(255,176,66,0.7)";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  label(ctx, `HDG ${formatHeading(heading)}°`, cx, y + 46.5, 13, "#ffffff", "center", 800);
 }
 
 // ------------------------------------------------------------ horizon & flight-path marker
@@ -218,8 +221,8 @@ function pitchLadder(ctx, plane, cx, cy) {
     if (pitch === 0) continue;
     const ly = (plane.pitchDeg - pitch) * pxPerDeg;
     if (Math.abs(ly) > 118) continue;
-    const half = pitch % 10 === 0 ? 74 : 46;
-    ctx.strokeStyle = pitch > 0 ? "rgba(140,235,250,0.85)" : "rgba(255,190,110,0.85)";
+    const half = pitch % 10 === 0 ? 62 : 38;
+    ctx.strokeStyle = pitch > 0 ? "rgba(140,235,250,0.62)" : "rgba(255,190,110,0.62)";
     ctx.lineWidth = 2;
     ctx.setLineDash(pitch < 0 ? [9, 7] : []);
     ctx.beginPath();
@@ -255,7 +258,7 @@ function pitchLadder(ctx, plane, cx, cy) {
   ctx.restore();
 
   // Bank arc with tick marks and a rolling pointer.
-  const arcR = 148;
+  const arcR = 128;
   ctx.strokeStyle = "rgba(170,215,235,0.55)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -475,7 +478,7 @@ function movingMap(ctx, state, cx, cy, r) {
     ctx.stroke();
   }
   // Land blobs sampled from the real heightfield.
-  const step = 300;
+  const step = 140;
   const startX = Math.floor((plane.x - 3400) / step) * step;
   const startZ = Math.floor((plane.z - 3400) / step) * step;
   for (let wx = startX; wx < plane.x + 3400; wx += step) {
@@ -483,7 +486,7 @@ function movingMap(ctx, state, cx, cy, r) {
       const h = terrainHeight(wx, wz);
       if (h < 1) continue;
       const [mx, my] = toMap(wx, wz);
-      const size = step * scale * 1.25;
+      const size = step * scale * 1.5;
       ctx.fillStyle = h > 150 ? "rgba(150,128,102,0.95)" : h > 45 ? "rgba(84,128,78,0.95)" : "rgba(126,158,92,0.95)";
       ctx.beginPath();
       ctx.ellipse(mx, my, size / 2, size / 2, 0, 0, Math.PI * 2);
@@ -624,8 +627,8 @@ export function drawHud(ctx, state, width, height) {
     : "FINAL APPROACH · RWY 36";
   label(ctx, phase, width - 164, 58, 12, AMBER, "center", 800);
 
-  speedTape(ctx, plane, 18, 196, 104, 330);
-  altitudeTape(ctx, plane, width - 122, 196, 104, 330);
+  speedTape(ctx, plane, 18, 186, 104, 310);
+  altitudeTape(ctx, plane, width - 122, 186, 104, 310);
   pitchLadder(ctx, plane, width / 2, height / 2 - 26);
 
   enginePanel(ctx, plane, state, 18, height - 150);
@@ -642,7 +645,7 @@ export function drawHud(ctx, state, width, height) {
   label(ctx, "G", width / 2 + 208, height - 35, 11, CYAN, "left", 700);
   value(ctx, plane.gForce.toFixed(1), width / 2 + 226, height - 35, 19, plane.gForce > 2.6 ? AMBER : "#ffffff");
 
-  warnings(ctx, state, width / 2, 150);
-  centreMessage(ctx, state, width / 2, 196);
+  warnings(ctx, state, width / 2, 196);
+  centreMessage(ctx, state, width / 2, 132);
   void lerp;
 }
