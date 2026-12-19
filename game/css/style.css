@@ -1,0 +1,65 @@
+/* Amber Courier — page shell. The game itself is drawn on the canvas. */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #10182e;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 50% 115%, rgba(255, 150, 60, 0.35), rgba(255, 150, 60, 0) 60%),
+    linear-gradient(180deg, #0b1226 0%, #16203f 55%, #2a2340 100%);
+}
+
+#stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+
+#sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #1b2a4d;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #ffe9c9;
+  padding: 2rem;
+}
+
+#fallback[hidden] {
+  display: none;
+}
+
+#fallback h1 {
+  margin: 0 0 0.5rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-aspect-ratio: 16 / 9) {
+  body {
+    overflow: auto;
+  }
+}
