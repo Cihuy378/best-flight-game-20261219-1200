@@ -1,8 +1,8 @@
 # Amber Courier — a golden-hour flight game
 
 [![make.fun](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
-[![rank](https://make.fun/badge/Cihuy378/best-flight-game-20261219-1200/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
-[![reward](https://make.fun/badge/Cihuy378/best-flight-game-20261219-1200/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/Cihuy378/best-flight-game-20261219-1200/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/Cihuy378/best-flight-game-20261219-1200/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200)
 
 You are the evening courier for a harbour town in a small archipelago.
 Thread eight glowing rings around the home island while the sun goes
